@@ -23,7 +23,7 @@ def main() -> None:
     )
     sender = sys.argv[1] if len(sys.argv) > 1 else "sender@example.com"
 
-    mailbox = client.create_mailbox(domain="minutemail.co", recoverable=True, tag="sdk-example")
+    mailbox = client.create_mailbox(domain="minutemail.cc", recoverable=True, tag="sdk-example")
     address = mailbox["address"]
     print(f"Created mailbox: {address}")
 

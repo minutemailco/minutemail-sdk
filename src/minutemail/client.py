@@ -75,7 +75,7 @@ class MinuteMailClient:
         """Create a mailbox.
         
         Args:
-            domain: Domain for the mailbox (e.g., 'minutemail.co').
+            domain: Domain for the mailbox (e.g., 'minutemail.cc').
             expires_in: Mailbox lifetime in minutes (1-60).
             recoverable: Archive mailbox when it expires (allows reactivation later).
             tag: Tag for organizing archived mailboxes (required if recoverable=true).

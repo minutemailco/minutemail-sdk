@@ -35,6 +35,11 @@ client = MinuteMailClient(
 
 ## Usage examples
 
+> **Domain note:** MinuteMail uses two domains.
+> `minutemail.co` hosts the website and API (`base_url`, support mailboxes like
+> `support@minutemail.co`). `minutemail.cc` is the domain temporary mailboxes
+> are created on — pass it as the `domain` argument when creating mailboxes.
+
 ### Create and use a mailbox
 
 ```python
@@ -44,7 +49,7 @@ client = MinuteMailClient(api_key="your-api-key")
 
 try:
     mailbox = client.create_mailbox(
-        domain="minutemail.co",
+        domain="minutemail.cc",
         recoverable=True,
         tag="onboarding",
         expires_in=20,
