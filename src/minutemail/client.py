@@ -176,7 +176,6 @@ class MinuteMailClient:
         self._request("DELETE", "/v1/archived-mailboxes", json=payload, ok_status=(204,))
 
     # --- Mails ---
-
     def list_mails(self, mailbox_id: str) -> Dict[str, Any]:
         """Return `{"items":[...]}` of mails for a mailbox."""
         return self._request("GET", f"/v1/mailboxes/{mailbox_id}/mails")
@@ -214,7 +213,7 @@ class MinuteMailClient:
             ok_status=(204,),
         )
 
-    def create_mail(
+    def inject_mail(
         self,
         mailbox_id: str,
         *,
@@ -224,8 +223,11 @@ class MinuteMailClient:
         expires_in: Optional[int] = None,
         attachments: Optional[List[Tuple[str, bytes]]] = None,
     ) -> Dict[str, Any]:
-        """Create a mail in a mailbox (multipart/form-data).
-        
+        """Inject a simulated inbound mail into a mailbox (multipart/form-data).
+
+        No external mail is sent; use this to simulate inbound mail for flow
+        testing (named after the gateway's `mails.inject` operation).
+
         Args:
             mailbox_id: Mailbox identifier.
             sender: Sender email address.
@@ -242,12 +244,28 @@ class MinuteMailClient:
             form_fields["body"] = body
         if expires_in is not None:
             form_fields["expiresIn"] = expires_in
-        files_list = None
-        if attachments:
-            files_list = [(name, data) for name, data in attachments]
+        # All fields and attachments are sent as multipart parts (a part with
+        # a None filename is a plain form field), because the gateway rejects
+        # non-multipart bodies even when no files are attached.
+        files_list: List[Tuple[str, Any]] = [
+            (key, (None, str(value))) for key, value in form_fields.items()
+        ]
+        for name, data in attachments or []:
+            files_list.append((name, data))
         return self._request(
-            "POST", path, data=form_fields, files=files_list, ok_status=(201,)
+            "POST", path, files=files_list, ok_status=(201,)
         )
+
+    def create_mail(self, mailbox_id: str, **kwargs: Any) -> Dict[str, Any]:
+        """Deprecated alias for `inject_mail` (renamed in 1.1.1)."""
+        import warnings
+
+        warnings.warn(
+            "create_mail is deprecated; use inject_mail",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.inject_mail(mailbox_id, **kwargs)
 
     # --- Attachments ---
 

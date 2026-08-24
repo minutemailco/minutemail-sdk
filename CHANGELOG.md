@@ -4,6 +4,20 @@ All notable changes to the MinuteMail Python SDK are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] — 2026-08-24
+
+### Fixed
+
+- `create_mail` (now `inject_mail`) always sends `multipart/form-data`, even with
+  no attachments — the gateway rejects non-multipart bodies with a 400.
+
+### Changed
+
+- Renamed `create_mail` to `inject_mail` to match the gateway's `mails.inject`
+  operation. `create_mail` remains as a deprecated alias.
+- Corrected README: `health()` returns `{ok: true}`, `ready()` returns
+  `{ready: true}`.
+
 ## [1.1.0] — 2026-08-14
 
 ### Added

@@ -157,7 +157,8 @@ Empty scopes or `*` grants full access.
 **Mails**
 - `list_mails(mailbox_id)` → `{items:[...]}` newest-first.
 - `get_mail(mailbox_id, mail_id)` → mail dict with body, attachment summaries, headers.
-- `create_mail(mailbox_id, sender, subject=None, body=None, expires_in=None, attachments=None)` → mail dict (201).
+- `create_mail` → renamed to `inject_mail` (matches the gateway's `mails.inject` operation); `create_mail` remains as a deprecated alias.
+- `inject_mail(mailbox_id, sender, subject=None, body=None, expires_in=None, attachments=None)` → mail dict (201).
   - Uses `multipart/form-data`. `attachments` is a list of `(filename, bytes)` tuples.
 - `delete_mail(mailbox_id, mail_id)` → `None` (204).
 - `delete_mails(mailbox_id, ids)` → `None` (204). Bulk delete.
@@ -211,8 +212,8 @@ Empty scopes or `*` grants full access.
 - `update_api_key_scopes(key_id, scopes)` → `{status, id, scopes}` (200).
 
 **Health**
-- `health()` → `{status: "ok"}`. No auth header sent.
-- `ready()` → readiness payload. No auth header sent.
+- `health()` → `{ok: true}`. No auth header sent.
+- `ready()` → `{ready: true}`. No auth header sent.
 
 ## Errors
 
