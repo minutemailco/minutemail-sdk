@@ -199,9 +199,16 @@ Empty scopes or `*` grants full access.
 
 **Identities**
 - `list_identities(client_id=None, mailbox_address=None)` → `{identities:[...]}`.
-- `create_identity(client_id, mailbox_address, username=None, name=None, avatar_url=None)` → identity dict (201).
+- `create_identity(client_id, mailbox_address, username=None, name=None, avatar_url=None, email_verified=None, claims=None)` → identity dict (201).
+- `update_identity(identity_id, username=None, name=None, avatar_url=None, is_active=None, email_verified=None, claims=None)` → identity dict. Partial update; `claims` are replaced wholesale when provided.
 - `get_identity(identity_id)` → identity dict.
 - `delete_identity(identity_id)` → `None` (204).
+
+Identity fields `email_verified` and `claims` control the ID tokens the mock
+IdP issues: `email_verified` sets the `email_verified` claim (also shown as a
+warning on the consent screen when `false`), and `claims` (a string→string
+map, e.g. `{"role": "admin"}`) is merged into ID tokens and userinfo.
+Reserved claim names (`sub`, `email`, `iss`, ...) are rejected by the API.
 
 **API keys**
 - `list_api_keys()` → `{api_keys:[...]}`.

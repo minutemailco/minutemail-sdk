@@ -538,6 +538,8 @@ class MinuteMailClient:
         username: Optional[str] = None,
         name: Optional[str] = None,
         avatar_url: Optional[str] = None,
+        email_verified: Optional[bool] = None,
+        claims: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         """Create a mock identity for OAuth testing.
 
@@ -547,6 +549,11 @@ class MinuteMailClient:
             username: Defaults to local part of mailbox_address if omitted.
             name: Defaults to username if omitted.
             avatar_url: Optional avatar URL.
+            email_verified: Drives the `email_verified` claim issued for this
+                identity. Defaults to True server-side.
+            claims: Custom claims (e.g. ``{"role": "admin"}``) merged into
+                issued ID tokens and userinfo. Reserved claim names are
+                rejected by the API.
         """
         payload: Dict[str, Any] = {
             "clientId": client_id,
@@ -558,7 +565,59 @@ class MinuteMailClient:
             payload["name"] = name
         if avatar_url is not None:
             payload["avatarUrl"] = avatar_url
+        if email_verified is not None:
+            payload["emailVerified"] = email_verified
+        if claims is not None:
+            payload["claims"] = claims
         return self._request("POST", "/v1/identities", json=payload, ok_status=(201,))
+
+    def update_identity(
+        self,
+        identity_id: str,
+        *,
+        username: Optional[str] = None,
+        name: Optional[str] = None,
+        avatar_url: Optional[str] = None,
+        is_active: Optional[bool] = None,
+        email_verified: Optional[bool] = None,
+        claims: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        """Partially update a mock identity.
+
+        Only the provided fields are changed; `claims` replaces the existing
+        claims wholesale when given.
+
+        Args:
+            identity_id: Identity ID.
+            username: New username.
+            name: New display name.
+            avatar_url: New avatar URL.
+            is_active: False deactivates the identity — it is then skipped by
+                the consent screen until reactivated.
+            email_verified: Sets the `email_verified` claim issued for this
+                identity.
+            claims: Custom claims merged into issued ID tokens and userinfo.
+                Reserved claim names (sub, email, ...) are rejected.
+
+        Returns:
+            The updated identity.
+        """
+        payload: Dict[str, Any] = {}
+        if username is not None:
+            payload["username"] = username
+        if name is not None:
+            payload["name"] = name
+        if avatar_url is not None:
+            payload["avatarUrl"] = avatar_url
+        if is_active is not None:
+            payload["isActive"] = is_active
+        if email_verified is not None:
+            payload["emailVerified"] = email_verified
+        if claims is not None:
+            payload["claims"] = claims
+        if not payload:
+            raise ValueError("update_identity requires at least one field to update")
+        return self._request("PATCH", f"/v1/identities/{identity_id}", json=payload)
 
     def get_identity(self, identity_id: str) -> Dict[str, Any]:
         """Fetch an identity by ID."""
