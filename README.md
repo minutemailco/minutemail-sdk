@@ -208,6 +208,8 @@ Identity fields `email_verified` and `claims` control the ID tokens the mock
 IdP issues: `email_verified` sets the `email_verified` claim (also shown as a
 warning on the consent screen when `false`), and `claims` (a string→string
 map, e.g. `{"role": "admin"}`) is merged into ID tokens and userinfo.
+`claims` is only accepted on **custom** provider clients — matching real
+providers (Google/GitHub/Facebook/Apple never let you inject custom claims).
 Reserved claim names (`sub`, `email`, `iss`, ...) are rejected by the API.
 
 **API keys**

@@ -552,8 +552,10 @@ class MinuteMailClient:
             email_verified: Drives the `email_verified` claim issued for this
                 identity. Defaults to True server-side.
             claims: Custom claims (e.g. ``{"role": "admin"}``) merged into
-                issued ID tokens and userinfo. Reserved claim names are
-                rejected by the API.
+                issued ID tokens and userinfo. Only supported on **custom**
+                provider clients — the API rejects claims for
+                google/github/apple/facebook clients, matching real providers.
+                Reserved claim names are rejected by the API.
         """
         payload: Dict[str, Any] = {
             "clientId": client_id,
@@ -597,7 +599,11 @@ class MinuteMailClient:
             email_verified: Sets the `email_verified` claim issued for this
                 identity.
             claims: Custom claims merged into issued ID tokens and userinfo.
-                Reserved claim names (sub, email, ...) are rejected.
+                Replaces existing claims wholesale when provided. Only
+                supported on **custom** provider clients (the API rejects
+                claims for google/github/apple/facebook clients, matching
+                real providers). Reserved claim names (sub, email, ...) are
+                rejected.
 
         Returns:
             The updated identity.
